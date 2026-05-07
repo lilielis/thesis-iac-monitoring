@@ -1,0 +1,7 @@
+---
+- name: Configure Zabbix hosts
+  include_tasks: configure_hosts.yaml
+
+- name: Configure Zabbix email alerting
+  include_tasks: configure_alerting.yaml
+  

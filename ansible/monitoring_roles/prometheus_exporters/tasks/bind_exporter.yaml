@@ -1,0 +1,18 @@
+---
+- name: Install Bind exporter
+  apt:
+    name: prometheus-bind-exporter
+
+- name: Configure Prometheus Node Exporters
+  template:
+    src: prometheus-bind-exporter.j2
+    dest: /etc/default/prometheus-bind-exporter
+  notify:
+    - Restart Prometheus Bind Exporters
+
+- name: Enable and start Bind9 exporter service
+  service:
+    name: prometheus-bind-exporter
+    enabled: true
+    state: started
+    

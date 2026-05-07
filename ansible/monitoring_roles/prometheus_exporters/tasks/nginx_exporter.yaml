@@ -1,0 +1,11 @@
+---
+- name: Install Nginx Exporter for prometheus
+  apt:
+    name: 
+      - prometheus-nginx-exporter
+
+- name: Nginx exporter service
+  service:
+    name: prometheus-nginx-exporter
+    state: started
+    enabled: true

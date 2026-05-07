@@ -1,0 +1,115 @@
+---
+- name: Delete default host created by Zabbix server
+  zabbix_host:
+    host_name: "Zabbix server"
+    status: disabled
+    state: absent
+
+- name: Create host group for Nginx servers
+  zabbix_group:
+    host_groups: 
+      - "Nginx servers"
+      - "Database servers"
+      - "Bind9 servers"
+    state: present
+
+- name: Create template for Bind9
+  zabbix_template:
+    state: present
+    template_yaml: "{{ lookup('file', 'template_bind9_stat.yaml') }}"
+
+- name: Create MySQL hosts
+  zabbix_host:
+    host_name: "MySQL {{ item }}"
+    host_groups:
+      - "Database servers"
+    link_templates:
+      - "MySQL by Zabbix agent"
+    inventory_mode: automatic
+    interfaces:
+      - type: 1
+        main: 1
+        dns: "{{ item }}"
+        ip: "{{ hostvars[item]['ansible_default_ipv4']['address'] }}"
+        port: 10050
+        useip: 0
+    state: present
+    status: enabled
+  loop: "{{ groups['db_servers'] }}"
+
+- name: Create Linux hosts
+  zabbix_host:
+    host_name: "Linux {{ item }}"
+    host_groups:
+      - "Linux servers"
+    link_templates:
+      - "Linux by Zabbix agent"
+    inventory_mode: automatic
+    interfaces:
+      - type: 1 # 1 for agent interface
+        main: 1 # 1 for default interface
+        dns: "{{ item }}"
+        ip: "{{ hostvars[item]['ansible_default_ipv4']['address'] }}"
+        port: 10050
+        useip: 0 # 1 to use IP address, 0 to use DNS
+    state: present
+    status: enabled
+  loop: "{{ groups['all'] }}"
+
+- name: Create Nginx hosts
+  zabbix_host:
+    host_name: "Nginx {{ item }}"
+    host_groups:
+      - "Nginx servers"
+    link_templates:
+      - "Nginx by Zabbix agent"
+    inventory_mode: automatic
+    interfaces:
+      - type: 1 # 1 for agent interface
+        main: 1 # 1 for default interface
+        dns: "{{ item }}"
+        ip: "{{ hostvars[item]['ansible_default_ipv4']['address'] }}"
+        port: 10050
+        useip: 0 # 1 to use IP address, 0 to use DNS
+    state: present
+    status: enabled
+  loop: "{{ groups['web_servers'] }}"
+
+- name: Create Bind9 hosts
+  zabbix_host:
+    host_name: "Bind9 {{ item }}"
+    host_groups:
+      - "Bind9 servers"
+    link_templates:
+      - "Bind9 agent"
+    inventory_mode: automatic
+    interfaces:
+      - type: 1 # 1 for agent interface
+        main: 1 # 1 for default interface
+        dns: "{{ item }}"
+        ip: "{{ hostvars[item]['ansible_default_ipv4']['address'] }}"
+        port: 10050
+        useip: 0 # 1 to use IP address, 0 to use DNS
+    state: present
+    status: enabled
+  loop: "{{ groups['dns_servers'] }}"
+
+- name: Create Zabbix server hosts
+  zabbix_host:
+    host_name: "Zabbix server {{ item }}"
+    host_groups:
+      - "Zabbix servers"
+    link_templates:
+      - "Zabbix server health"
+    inventory_mode: automatic
+    interfaces:
+      - type: 1 # 1 for agent interface
+        main: 1 # 1 for default interface
+        dns: "{{ item }}"
+        ip: "{{ hostvars[item]['ansible_default_ipv4']['address'] }}"
+        port: 10050
+        useip: 0 # 1 to use IP address, 0 to use DNS
+    state: present
+    status: enabled
+  loop: "{{ groups['zabbix_servers'] }}"
+

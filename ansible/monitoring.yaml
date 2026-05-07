@@ -1,0 +1,64 @@
+---
+- name: Prometheus exporters
+  hosts: all
+  roles:
+    - prometheus_exporters
+  tags: 
+    - exp
+    - prom_all
+
+- name: Prometheus
+  hosts: prometheus_servers
+  roles: 
+    - prometheus
+    - prometheus_alertmanager
+  tags: 
+    - prom
+    - prom_all
+
+- name: Grafana
+  hosts: grafana_servers
+  roles:
+    - grafana
+  tags: gra
+
+- name: Zabbix
+  hosts: all
+  roles:
+    - zabbix
+  tags: 
+    - zab
+    - zab_all
+
+- name: Zabbix
+  hosts: zabbix_agents
+  roles:
+    - zabbix_agent
+  tags: 
+    - zaba
+    - zab_all
+
+- name: Zabbix_http_conf_facts
+  hosts: all
+  gather_facts: true
+  tags: zabh
+
+- name: Zabbix_http_conf
+  hosts: zabbix_servers
+  become: false
+  gather_facts: false
+  vars:
+    ansible_network_os: community.zabbix.zabbix
+    ansible_connection: httpapi
+    ansible_httpapi_port: 80
+    ansible_httpapi_use_ssl: false
+    ansible_httpapi_validate_certs: false
+    ansible_user: "{{ zabbix_admin }}"
+    ansible_httpapi_pass: "{{ zabbix_admin_pass }}"
+    ansible_zabbix_url_path: "zabbix"
+    ansible_host: "{{ hostvars['thesis-vm-2']['ansible_host'] }}"
+  roles:
+    - zabbix_http_conf
+  tags: 
+    - zabh
+    - zab_all

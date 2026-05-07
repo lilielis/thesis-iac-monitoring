@@ -1,0 +1,19 @@
+---
+- name: Update cache
+  apt:
+    update_cache: true
+
+- name: Restart Zabbix server
+  service:
+    name: zabbix-server
+    state: restarted
+
+- name: Restart Zabbix agent
+  service:
+    name: zabbix-agent
+    state: started
+
+- name: Restart PHP-FPM
+  service:
+    name: php8.3-fpm
+    state: restarted

@@ -1,0 +1,19 @@
+---
+- name: Include backup exporter tasks
+  include_tasks: backup_exporter.yaml
+  when: inventory_hostname in groups['backup_servers']
+
+- name: Include Bind exporter tasks
+  include_tasks: bind_exporter.yaml
+  when: inventory_hostname in groups['dns_servers']
+
+- name: Include MySQL exporter tasks
+  include_tasks: mysql_exporter.yaml
+  when: inventory_hostname in groups['db_servers']
+
+- name: Include Nginx exporter tasks
+  include_tasks: nginx_exporter.yaml
+  when: inventory_hostname in groups['web_servers']
+
+- name: Include Node exporter tasks
+  include_tasks: node_exporter.yaml

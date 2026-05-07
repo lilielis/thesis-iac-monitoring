@@ -1,0 +1,18 @@
+---
+- name: Alerting configuration
+  template:
+    src: alert.yaml.j2
+    dest: /etc/grafana/provisioning/alerting/alert.yaml
+    owner: grafana
+    group: grafana
+    mode: 0644
+  notify: Restart Grafana service
+
+- name: Alerting configuration
+  template:
+    src: services_alert.yaml.j2
+    dest: /etc/grafana/provisioning/alerting/services_alert.yaml
+    owner: grafana
+    group: grafana
+    mode: 0644
+  notify: Restart Grafana service

@@ -1,0 +1,13 @@
+---
+- name: Configure Prometheus and Loki as data sources
+  template:
+    src: "{{ item }}.j2"
+    dest: "/etc/grafana/provisioning/datasources/{{ item }}"
+    owner: grafana
+    group: grafana
+    mode: 0644
+  loop:
+    - prometheus.yaml
+    - loki.yaml
+  notify: Restart Grafana service
+  

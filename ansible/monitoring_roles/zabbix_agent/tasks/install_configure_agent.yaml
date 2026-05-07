@@ -1,0 +1,13 @@
+---
+- name: Install Zabbix agent
+  apt:
+    name: zabbix-agent
+
+- name: Configure Zabbix agent
+  template:
+    src: zabbix_agentd.conf.j2
+    dest: /etc/zabbix/zabbix_agentd.conf
+    mode: 0640
+    owner: zabbix
+    group: zabbix
+  notify: Restart Zabbix agent

@@ -1,0 +1,36 @@
+---
+- name: Install Prometheus
+  apt:
+    name: prometheus
+
+- name: Configure Prometheus
+  template: 
+    src: prometheus.yml.j2
+    dest: /etc/prometheus/prometheus.yml
+  notify: Restart Prometheus service
+
+- name: Make Prometheus available
+  template:
+    src: prometheus.j2
+    dest: /etc/default/prometheus
+  notify: Restart Prometheus service
+
+- name: Make sure Prometheus is started
+  service:
+    name: prometheus
+    state: started
+    enabled: yes
+
+- name: Create cron job for Prometheus backup
+  template:
+    src: backup-cron.j2
+    dest: /etc/cron.d/prometheus-backup
+
+- name: Create snapshot directory for prometheus
+  file:
+    path: /var/lib/prometheus/metrics2/snapshots
+    state: directory
+    owner: prometheus
+    group: prometheus
+    mode: 0755
+

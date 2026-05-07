@@ -1,0 +1,22 @@
+---
+##### Backup exporter #####
+- name: Systemd daemon-reload
+  systemd:
+    daemon_reload: true
+
+- name: Restart backup-exporter
+  service:
+    name: backup-exporter
+    state: restarted
+
+##### Bind exporter ##### 
+- name: Restart Prometheus Bind Exporters
+  service:
+    name: prometheus-bind-exporter
+    state: restarted
+
+##### MySQL exporter #####
+- name: Restart MySQL exporter
+  service: 
+    name: prometheus-mysqld-exporter
+    state: restarted

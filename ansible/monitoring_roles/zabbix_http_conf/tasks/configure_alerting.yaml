@@ -1,0 +1,70 @@
+---
+- name: Create media type for email notifications
+  community.zabbix.zabbix_mediatype:
+    name: "Admin media"
+    type: "email"
+    smtp_server: smtp.gmail.com
+    smtp_server_port: "587"
+    smtp_helo: gmail.com
+    smtp_email: "{{ alert_email }}"
+    smtp_security: "STARTTLS"
+    smtp_authentication: true
+    username: "{{ alert_email }}"
+    password: "{{ alert_email_password }}"
+    message_format: "plaintext"
+    message_templates:
+      - eventsource: "triggers"
+        recovery: "operations"
+        subject: "Problem: {EVENT.NAME}"
+        body: "Problem {EVENT.NAME} on host {HOST.NAME} started at {EVENT.TIME}. Problem severity is {EVENT.SEVERITY} and operational data is {EVENT.OPDATA}."
+      - eventsource: "triggers"
+        recovery: "recovery_operations"
+        subject: "Resolved in {EVENT.DURATION}: {EVENT.NAME}"
+        body: "Problem {EVENT.NAME} on host {HOST.NAME} resolved at {EVENT.TIME}. Problem duration was {EVENT.DURATION} and operational data is {EVENT.OPDATA}."
+      - eventsource: "triggers"
+        recovery: "update_operations"
+        subject: "Updated problem in {EVENT.AGE}: {EVENT.NAME}"
+        body: "{USER.FULLNAME} {EVENT.UPDATE.ACTION} problem {EVENT.NAME} on host {HOST.NAME} at {EVENT.UPDATE.DATE} {EVENT.UPDATE.TIME}."
+  no_log: true
+
+- name: Add media type for email notifications to admin user
+  community.zabbix.zabbix_user:
+    username: "{{ zabbix_admin }}"
+    passwd: "{{ zabbix_admin_pass }}"
+    usrgrps:
+      - "Zabbix administrators"
+      - "Internal"
+    user_medias:
+      - active: true
+        mediatype: "Admin media"
+        sendto: "{{ alert_email }}"
+        period: "1-7,00:00-24:00"
+        severity:
+          not_classified: true
+          information: true
+          warning: true
+          average: true
+          high: true
+          disaster: true
+#  no_log: true
+
+- name: Deploy trigger action
+  community.zabbix.zabbix_action:
+    name: "Send alerts to Admin"
+    event_source: "trigger"
+    state: present
+    status: enabled
+    esc_period: 1h
+    operations:
+      - type: send_message
+        send_to_users:
+          - "{{ zabbix_admin }}"
+    recovery_operations:
+      - type: send_message
+        send_to_users:
+          - "{{ zabbix_admin }}"
+    acknowledge_operations:
+      - type: send_message
+        send_to_users:
+          - "{{ zabbix_admin }}"
+    

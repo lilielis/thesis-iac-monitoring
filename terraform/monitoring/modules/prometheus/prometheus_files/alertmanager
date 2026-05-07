@@ -1,0 +1,2 @@
+ARGS="--config.file=alertmanager.yml \
+      --web.external-url=http://thesis-vm-2:9090/prometheus/"

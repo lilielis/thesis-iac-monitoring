@@ -1,0 +1,6 @@
+{% if inventory_hostname == mysql_backup_host %}
+00 00 * * 1-7  backup mysqldump zabbix > /home/backup/zabbix/zabbix.sql
+02 00 * * 7  backup  duplicity --no-encryption full /home/backup/zabbix/ rsync://lilielis@{{ backup_server_ip }}/zabbix
+02 00 * * 1-6  backup  duplicity --no-encryption incremental /home/backup/zabbix/ rsync://lilielis@{{ backup_server_ip }}/zabbix
+
+{% endif %}

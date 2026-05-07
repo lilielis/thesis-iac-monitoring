@@ -1,0 +1,35 @@
+---
+- name: Install Prometheus Alertmanager
+  apt:
+    name: prometheus-alertmanager
+
+- name: Configure Prometheus Alertmanager
+  template:
+    src: "{{ item }}.j2"
+    dest: "/etc/prometheus/{{ item }}"
+  loop:
+    - alertmanager
+    - alertmanager.yml
+  notify: 
+    - Restart Prometheus Alertmanager
+    - Restart Prometheus
+
+- name: Create directory for Prometheus alert rules
+  file:
+    path: /etc/prometheus/rules
+    state: directory
+    mode: '0755'
+
+- name: Configure Prometheus alert rules
+  template:
+    src: rules.yml.j2
+    dest: /etc/prometheus/rules/rules.yml
+  notify: 
+    - Restart Prometheus Alertmanager
+    - Restart Prometheus
+
+- name: Ensure Prometheus Alertmanager is started and enabled
+  service:
+    name: prometheus-alertmanager
+    state: started
+    enabled: true

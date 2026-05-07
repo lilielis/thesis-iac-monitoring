@@ -1,0 +1,13 @@
+[Unit]
+Description=backup-exporter
+
+[Service]
+User=backup-exporter
+Group=backup-exporter
+Environment=/usr/local/bin/backup-exporter
+Restart=always
+ExecStart=/usr/local/bin/backup-exporter \
+  --port=2112
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,266 @@
+apiVersion: 1
+groups:
+    - orgId: 1
+      name: services
+      folder: services
+      interval: 1m
+      rules:
+{% for service in grafana_alert %}
+        - uid: {{ service.name }}-down
+          title: {{ service.name }} down
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: PBFA97CFB590B2093
+              model:
+                datasource:
+                    type: prometheus
+                    uid: PBFA97CFB590B2093
+                editorMode: builder
+                expr: {{ service.query }}{job="{{ service.name }}"}
+                hide: false
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0
+                        type: eq
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                      unloadEvaluator:
+                        params:
+                            - 1
+                        type: ne
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 1m
+          annotations:
+            summary: {{ service.name }} is down
+          isPaused: false
+          notification_settings:
+            receiver: Admin
+{% endfor %}
+    - orgId: 1
+      name: RAM
+      folder: RAM
+      interval: 1m
+      rules:
+{% for host in groups['all'] %}
+        - uid: {{ host }}-RAM
+          title: RAM high {{ host }}
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: PBFA97CFB590B2093
+              model:
+                datasource:
+                    type: prometheus
+                    uid: PBFA97CFB590B2093
+                editorMode: code
+                expr: (node_memory_Active_bytes{instance="{{ host }}-0:9100"} * 100) / node_memory_MemTotal_bytes{instance="{{ host }}:9100"}
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 70
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                      unloadEvaluator:
+                        params:
+                            - 70
+                        type: lt
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 1m
+          annotations:
+            summary: High memory consumption in {{ host }}.
+          isPaused: false
+          notification_settings:
+            receiver: Admin
+{% endfor %}
+    - orgId: 1
+      name: disk
+      folder: disk
+      interval: 1m
+      rules:
+{% for host in groups['all'] %}
+        - uid: {{ host }}-Disk
+          title: Disk getting full {{ host }}
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: PBFA97CFB590B2093
+              model:
+                datasource:
+                    type: prometheus
+                    uid: PBFA97CFB590B2093
+                editorMode: code
+                expr: (node_filesystem_size_bytes{mountpoint="/", instance="{{ host }}:9100"} - node_filesystem_avail_bytes{mountpoint="/", instance="{{ host }}:9100"}) / 1000000000
+                hide: false
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 6
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                      unloadEvaluator:
+                        params:
+                            - 6
+                        type: lt
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 1m
+          annotations:
+            summary: Disk is getting full in {{ host }}.
+          isPaused: false
+          notification_settings:
+            receiver: Admin
+{% endfor %}
+    - orgId: 1
+      name: CPU
+      folder: CPU
+      interval: 1m
+      rules:
+{% for host in groups['all'] %}
+        - uid: {{ host }}-CPU
+          title: High CPU utilisation {{ host }}
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: PBFA97CFB590B2093
+              model:
+                datasource:
+                    type: prometheus
+                    uid: PBFA97CFB590B2093
+                editorMode: code
+                expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle", instance="{{ host }}:9100"}[5m]))*100)
+                hide: false
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 70
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                      unloadEvaluator:
+                        params:
+                            - 70
+                        type: lt
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 1m
+          annotations:
+            summary: CPU utilisation too high in {{ host }}.
+          isPaused: false
+          notification_settings:
+            receiver: Admin
+{% endfor %}
+        

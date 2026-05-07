@@ -1,0 +1,11 @@
+---
+- name: Download Prometheus Node Exporters
+  apt:
+    name: prometheus-node-exporter
+
+- name: Enable and start Prometheus Node Exporters
+  service:
+    name: prometheus-node-exporter
+    enabled: true
+    state: started
+    

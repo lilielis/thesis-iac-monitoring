@@ -1,0 +1,7 @@
+---
+- name: Install and configure Zabbix agent
+  include_tasks: install_configure_agent.yaml
+
+- name: Configure mysql for Zabbix agent
+  include_tasks: configure_mysql_agent.yaml
+  when: inventory_hostname in groups['db_servers']

@@ -1,0 +1,13 @@
+---
+- name: Get Zabbix repo
+  get_url:
+    url: https://repo.zabbix.com/zabbix/7.4/release/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest_7.4+ubuntu24.04_all.deb
+    dest: /tmp/zabbix-release.deb
+
+- name: Install Zabbix repo
+  apt:
+    deb: /tmp/zabbix-release.deb
+  notify:
+    - Update cache
+
+- meta: flush_handlers

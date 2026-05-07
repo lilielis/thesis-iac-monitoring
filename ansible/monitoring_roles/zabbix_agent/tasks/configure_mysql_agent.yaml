@@ -1,0 +1,32 @@
+---
+- name: Install MySQL client
+  apt:
+    name: mysql-client
+
+- name: Copy mysql template file conf 
+  template:
+    src: template_db_mysql.conf.j2
+    dest: /etc/zabbix/zabbix_agentd.d/template_db_mysql.conf
+
+- name: Create MySQL Replication user
+  mysql_user:
+    name: "{{ zabbix_monitor }}"
+    password: "{{ zabbix_monitor_pass }}"
+    host: "%"
+    priv: "*.*:REPLICATION CLIENT,PROCESS,SHOW DATABASES,SHOW VIEW"
+    login_unix_socket: /var/run/mysqld/mysqld.sock
+  no_log: true
+
+- name: Ensure directory for MySQL configuration file exists
+  file:
+    path: /var/lib/zabbix
+    state: directory
+
+- name: Create MySQL configuration file for Zabbix agent
+  template:
+    src: .my.cnf.j2
+    dest: /var/lib/zabbix/.my.cnf
+    owner: zabbix
+    group: zabbix
+    mode: '0640'
+  no_log: true

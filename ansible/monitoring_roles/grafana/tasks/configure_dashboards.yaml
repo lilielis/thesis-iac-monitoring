@@ -1,0 +1,30 @@
+---
+- name: Provision dashboards
+  template:
+    src: dashboard.yaml.j2
+    dest: /etc/grafana/provisioning/dashboards/dashboards.yaml
+    owner: grafana
+    group: grafana
+    mode: 0644
+  notify: Restart Grafana service
+
+- name: Ensure dashboard directory exists
+  file:
+    path: /var/lib/grafana/dashboards
+    state: directory
+    owner: grafana
+    group: grafana
+    mode: 0755
+
+- name: Copy Dashboard files
+  copy:
+    src: "{{ item }}"
+    dest: "/var/lib/grafana/dashboards/{{ item }}"
+    owner: grafana
+    mode: 0644
+  loop:
+    - main.json
+    - backups.json
+    - mysql.json
+    - logs.json
+  notify: Restart Grafana service

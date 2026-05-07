@@ -1,0 +1,22 @@
+---
+- name: Install Zabbix dependencies
+  apt:
+    name: 
+     - zabbix-server-mysql
+     - zabbix-frontend-php
+     - php8.3-fpm
+     - zabbix-agent
+  notify:
+    - Restart Zabbix server
+
+- name: Ensure Zabbix server is enabled and started
+  service:
+    name: zabbix-server
+    state: started
+    enabled: true
+
+- name: Ensure php8.3-fpm is enabled and started
+  service:
+    name: php8.3-fpm
+    state: started
+    enabled: true

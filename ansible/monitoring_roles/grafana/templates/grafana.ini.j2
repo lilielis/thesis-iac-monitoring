@@ -1,0 +1,24 @@
+[server]
+root_url = {{ grafana_url }}
+serve_from_sub_path = true
+
+[security]
+admin_user = {{ grafana_user }}
+admin_password = {{ grafana_password }}
+
+[feature_toggles]
+enable = displayAnonymousStats
+
+[auth.anonymous]
+enabled = true
+org_role = Viewer
+org_name = Main Org.
+
+[smtp]
+enabled = true
+host = smtp.gmail.com:587
+user = {{ alert_email }}
+password = {{ alert_email_password }}
+skip_verify = true
+from_address = {{ alert_email }}
+from_name = Grafana Alerts

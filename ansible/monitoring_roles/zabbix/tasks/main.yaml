@@ -1,0 +1,15 @@
+---
+- name: Install zabbix repo
+  import_tasks: install_zabbix_repo.yaml
+
+- name: Install zabbix and its dependencies
+  import_tasks: install_zabbix.yaml
+  when: inventory_hostname in groups['zabbix_servers']
+
+- name: Configure Zabbix server
+  import_tasks: configure_zabbix.yaml
+  when: inventory_hostname in groups['zabbix_servers']
+
+- name: Configure Zabbix database
+  import_tasks: configure_database.yaml
+  when: inventory_hostname in groups['db_servers']

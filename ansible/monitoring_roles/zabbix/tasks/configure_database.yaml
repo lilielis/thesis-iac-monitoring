@@ -1,0 +1,66 @@
+---
+- name: Install Zabbix sql scripts
+  apt:
+    name: 
+     - zabbix-sql-scripts
+  when: inventory_hostname == mysql_host
+     
+- name: Create Zabbix database
+  mysql_db:
+    name: "{{ zabbix_database }}"
+    login_unix_socket: /var/run/mysqld/mysqld.sock
+  register: zabbix_db_creation
+  when: inventory_hostname == mysql_host
+
+- name: Create MySQL user for Zabbix with remote access
+  mysql_user:
+    name: "{{ zabbix_user }}"
+    password: "{{ zabbix_password }}"
+    host: "%"
+    priv: "{{ zabbix_database }}.*:ALL"
+    login_unix_socket: /var/run/mysqld/mysqld.sock
+  no_log: true
+
+- name: Import Zabbix database from schema file
+  mysql_db:
+    name: "{{ zabbix_database }}"
+    encoding: utf8mb4
+    collation: utf8mb4_bin
+    state: import
+    force: true # for some reason server.sql.gz has duplicates
+    target: /usr/share/zabbix/sql-scripts/mysql/server.sql.gz
+    login_unix_socket: /var/run/mysqld/mysqld.sock
+  when: 
+    - inventory_hostname == mysql_host
+    - zabbix_db_creation.changed
+
+- name: Change Admin password
+  mysql_query:
+    login_user: "{{ mysql_admin }}"
+    login_password: "{{ mysql_admin_password }}"
+    login_db: "{{ zabbix_database }}"
+    login_unix_socket: /var/run/mysqld/mysqld.sock
+    query: UPDATE users SET passwd = '$2b$10$1kwWihusuWg4REPudvJw5OCjdjRV9kHeICvTdISppiyiS88/WWwnO' WHERE username = "{{ zabbix_admin }}";
+  when: inventory_hostname == mysql_host
+
+- name: Create Zabbix MySQL backup user
+  mysql_user:
+    name: "{{ mysql_backup_user }}"
+    password: "{{ mysql_backup_password }}"
+    priv: "{{ zabbix_database }}.*:LOCK TABLES,SELECT"
+    login_unix_socket: /var/run/mysqld/mysqld.sock
+  no_log: true
+
+- name: Create backup restore directory
+  file:
+    path: /home/backup/zabbix
+    state: directory
+    owner: backup
+    group: backup
+    mode: 0640
+
+- name: Create cron job for Zabbix backup
+  template:
+    src: backup-cron.j2
+    dest: /etc/cron.d/zabbix-backup
+  

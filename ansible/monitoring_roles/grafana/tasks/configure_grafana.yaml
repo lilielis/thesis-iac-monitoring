@@ -1,0 +1,12 @@
+---
+- name: Reconfigure Grafana
+  template:
+    src: grafana.ini.j2
+    dest: /etc/grafana/grafana.ini
+  notify: Restart Grafana service
+
+- name: Ensure Grafana is enabled and started
+  service:
+    name: grafana-server
+    enabled: true
+    state: started

@@ -1,0 +1,57 @@
+thesis-vm-0 ansible_host=ip_address ansible_user=ubuntu
+thesis-vm-1 ansible_host=ip_address ansible_user=ubuntu
+thesis-vm-2 ansible_host=ip_address  ansible_user=ubuntu
+thesis-vm-3 ansible_host=ip_address  ansible_user=ubuntu
+
+[web_servers]
+thesis-vm-0
+thesis-vm-1
+thesis-vm-2
+
+[primary_db]
+thesis-vm-0
+
+[secondary_db]
+thesis-vm-1
+
+[db_servers:children]
+primary_db
+secondary_db
+
+[db_servers]
+thesis-vm-0
+thesis-vm-1
+
+[primary_dns]
+thesis-vm-0
+
+[secondary_dns]
+thesis-vm-1
+
+[dns_servers:children]
+primary_dns
+secondary_dns
+
+[dns_clients]
+thesis-vm-0
+thesis-vm-1
+thesis-vm-2
+thesis-vm-3
+
+[prometheus_servers]
+thesis-vm-2
+
+[grafana_servers]
+thesis-vm-2
+
+[zabbix_servers]
+thesis-vm-2
+
+[zabbix_agents]
+thesis-vm-0
+thesis-vm-1
+thesis-vm-2
+thesis-vm-3
+
+[backup_servers]
+thesis-vm-3

@@ -1,0 +1,117 @@
+groups:
+  - name: services-health
+    rules:
+      - alert: Bind9-down
+        expr: bind_up == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: bind
+        annotations:
+{% raw %}
+          summary: "BIND is down on {{ $labels.instance }}"
+{% endraw %}
+          description: "Bind has been down over 1 minute."
+
+      - alert: Nginx-down
+        expr: nginx_up == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: nginx
+        annotations:
+{% raw %}
+          summary: "Nginx is down on {{ $labels.instance }}"
+{% endraw %}
+          description: "Nginx has been down over 1 minute."
+
+      - alert: MySQL-down
+        expr: mysql_up == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: mysql
+        annotations:
+{% raw %}
+          summary: "MySQL is down on {{ $labels.instance }}"
+{% endraw %}
+          description: "MySQL has been down over 1 minute."
+
+  - name: CPU high
+    rules:
+      - alert: High-CPU-utilisation
+        expr: (100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))*100)) > 70
+        for: 1m
+        labels:
+          severity: warning
+          service: node_exporter
+        annotations:
+{% raw %}
+          summary: "High CPU utilisation on {{ $labels.instance }}"
+{% endraw %}
+          description: "CPU utilisation is above 70% for more than 1 minute."
+
+      - alert: Critical-CPU-utilisation
+        expr: (100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))*100)) > 90
+        for: 1m
+        labels:
+          severity: critical
+          service: node_exporter
+        annotations:
+{% raw %}
+          summary: "Critical CPU utilisation on {{ $labels.instance }}"
+{% endraw %}
+          description: "CPU utilisation is above 90% for more than 1 minute."
+
+  - name: RAM high
+    rules:
+      - alert: High-RAM-utilisation
+        expr: (node_memory_Active_bytes / node_memory_MemTotal_bytes * 100) > 70
+        for: 1m
+        labels:
+          severity: warning
+          service: node_exporter
+        annotations:
+{% raw %}
+          summary: "High RAM usage on {{ $labels.instance }}"
+{% endraw %}
+          description: "RAM usage is above 70% for more than 1 minute."
+
+      - alert: Critical-RAM-utilisation
+        expr: (node_memory_Active_bytes / node_memory_MemTotal_bytes * 100) > 90
+        for: 1m
+        labels:
+          severity: critical
+          service: node_exporter
+        annotations:
+{% raw %}
+          summary: "Critical RAM usage on {{ $labels.instance }}"
+{% endraw %}
+          description: "RAM usage is above 90% for more than 1 minute."
+
+  - name: Disk full
+    rules:
+      - alert: Disk-full
+        expr: ((node_filesystem_size_bytes{mountpoint="/"} - node_filesystem_avail_bytes{mountpoint="/"}) / 1000000000) > 6
+        for: 1m
+        labels:
+          severity: warning
+          service: node_exporter
+        annotations:
+{% raw %}
+          summary: "Disk getting full {{ $labels.instance }}"
+{% endraw %}
+          description: "Disk usage is above 6GB for more than 1 minute."
+
+      - alert: Critical-disk-full
+        expr: ((node_filesystem_size_bytes{mountpoint="/"} - node_filesystem_avail_bytes{mountpoint="/"}) / 1000000000) > 7
+        for: 1m
+        labels:
+          severity: critical
+          service: node_exporter
+        annotations:
+{% raw %}
+          summary: "Critical disk usage on {{ $labels.instance }}"
+{% endraw %}
+          description: "Disk usage is above 7GB for more than 1 minute."
+      

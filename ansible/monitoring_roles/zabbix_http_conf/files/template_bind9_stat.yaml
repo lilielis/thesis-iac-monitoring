@@ -1,0 +1,112 @@
+zabbix_export:
+  version: '7.4'
+  template_groups:
+    - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+      name: Templates/Applications
+  templates:
+    - uuid: 2cd12efa120c4153bb736097a3e120bc
+      template: 'Bind9 agent'
+      name: 'Bind9 agent'
+      description: 'Self created agent for Bind9'
+      groups:
+        - name: Templates/Applications
+      items:
+        - uuid: 74bf241eec6349e4895d1a6a929d2df8
+          name: 'bind9: QryFailure counter'
+          type: DEPENDENT
+          key: bind9.nsstats.QryFailure
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.nsstats.QryFailure
+            - type: SIMPLE_CHANGE
+          master_item:
+            key: bind9.stat
+          tags:
+            - tag: component
+              value: bind9
+            - tag: component
+              value: nsstat
+        - uuid: a28432a972d74cc19c2c058921cc6875
+          name: 'bind9: QrySuccess counter'
+          type: DEPENDENT
+          key: bind9.nsstats.QrySuccess
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.nsstats.QrySuccess
+            - type: SIMPLE_CHANGE
+          master_item:
+            key: bind9.stat
+          tags:
+            - tag: component
+              value: bind9
+            - tag: component
+              value: nsstat
+        - uuid: 2b1beefd7e314f59b074728f91bf3f64
+          name: 'bind9: IPv4 Query counter'
+          type: DEPENDENT
+          key: bind9.nsstats.Requestv4
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.nsstats.Requestv4
+            - type: SIMPLE_CHANGE
+          master_item:
+            key: bind9.stat
+          tags:
+            - tag: component
+              value: bind9
+            - tag: component
+              value: nsstat
+        - uuid: 820533a5dd724a0886cd60e2dbf87332
+          name: 'bind9 stat'
+          type: HTTP_AGENT
+          key: bind9.stat
+          value_type: TEXT
+          url: 'http://{HOST.IP}:{$BIND9_STAT_PORT}/json'
+          tags:
+            - tag: component
+              value: raw
+          triggers:
+            - uuid: f0fde7c84040466fbeb4679861b42320
+              expression: 'nodata(/Bind9 agent/bind9.stat,10m)=1'
+              name: '''Failed to get bind9 data for 10m'''
+              priority: WARNING
+              manual_close: 'YES'
+      tags:
+        - tag: class
+          value: software
+        - tag: target
+          value: bind9
+      macros:
+        - macro: '{$BIND9_STAT_PORT}'
+          value: '8653'
+  graphs:
+    - uuid: d133de0bf9c440fbb0c61fce8ef94b46
+      name: 'Bind9 queries total'
+      graph_items:
+        - drawtype: BOLD_LINE
+          color: 9575CD
+          calc_fnc: ALL
+          item:
+            host: 'Bind9 agent'
+            key: bind9.nsstats.Requestv4
+    - uuid: d0578bcf5ad04232bf5d4f92bf894f57
+      name: 'Bind9 query failures'
+      graph_items:
+        - drawtype: BOLD_LINE
+          color: 26C6DA
+          calc_fnc: ALL
+          item:
+            host: 'Bind9 agent'
+            key: bind9.nsstats.QryFailure
+    - uuid: fd806b09d2b7463a93221318312cdadd
+      name: 'Bind9 query success'
+      graph_items:
+        - drawtype: BOLD_LINE
+          color: EF9A9A
+          calc_fnc: ALL
+          item:
+            host: 'Bind9 agent'
+            key: bind9.nsstats.QrySuccess

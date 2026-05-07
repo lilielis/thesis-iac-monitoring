@@ -1,0 +1,16 @@
+---
+- name: Add Grafana APT key
+  apt_key:
+    url: https://packages.grafana.com/gpg.key
+    state: present
+
+- name: Add Grafana APT repository
+  apt_repository:
+    repo: "deb https://packages.grafana.com/oss/deb stable main"
+    update_cache: true
+
+# policy_rc_d so the service wouldn't start on install, grafana at the moment default doesn't start
+- name: Install Grafana
+  apt:
+    name: grafana
+    policy_rc_d: 101

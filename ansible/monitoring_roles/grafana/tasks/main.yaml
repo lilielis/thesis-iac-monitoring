@@ -1,0 +1,15 @@
+---
+- name: Install Grafana
+  import_tasks: install_grafana.yaml
+
+- name: Configure Grafana
+  import_tasks: configure_grafana.yaml
+
+- name: Configure Grafana data sources
+  import_tasks: configure_datacsources.yaml
+
+- name: Configure Grafana dashboards
+  import_tasks: configure_dashboards.yaml
+
+- name: Configure Grafana alerting
+  import_tasks: configure_alerting.yaml

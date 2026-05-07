@@ -1,0 +1,2 @@
+ARGS="--web.external-url=http://thesis-vm-2:9090/prometheus/ \
+      --web.enable-admin-api"

@@ -1,0 +1,33 @@
+---
+- name: Create backup exporter user
+  user:
+    name: backup-exporter
+    create_home: true
+    home: /home/backup-exporter
+    shell: /bin/bash
+
+- name: Copy backup-exporter binary
+  copy:
+    src: backup-exporter
+    dest: /usr/local/bin/backup-exporter
+    mode: 0755
+  notify:
+    - Systemd daemon-reload
+    - Restart backup-exporter
+
+- name: Configure backup-exporter service
+  template:
+    src: backup-exporter.service.j2
+    dest: /etc/systemd/system/backup-exporter.service
+    mode: 0644
+  notify:
+    - Systemd daemon-reload
+    - Restart backup-exporter
+
+- meta: flush_handlers
+
+- name: Start and enable backup-exporter
+  service:
+    name: backup-exporter
+    state: started
+    enabled: true

@@ -1,0 +1,29 @@
+---
+- name: Configure Zabbix server
+  template:
+    src: zabbix_server.conf.j2
+    dest: /etc/zabbix/zabbix_server.conf
+    mode: 0640
+  notify:
+    - Restart Zabbix server
+  no_log: true
+
+- name: Configure PHP ini file
+  template:
+    src: php.ini.j2
+    dest: /etc/php/8.3/fpm/php.ini
+    mode: 0640
+  notify: 
+    - Restart PHP-FPM
+    - Restart Zabbix server
+  no_log: true
+
+- name: Configure Zabbix frontend
+  template:
+    src: zabbix.conf.php.j2
+    dest: /etc/zabbix/web/zabbix.conf.php
+    mode: 0640
+    owner: www-data
+    group: www-data
+  notify: Restart PHP-FPM
+  #no_log: true
